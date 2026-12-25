@@ -478,10 +478,13 @@ extension MangaView {
                 }
             }
             if !last && !secondSection {
-                let previousRange = viewModel.chapterSortAscending ? 0..<index : index + 1..<viewModel.chapters.count
+                // the list can already be shorter than this row's index
+                let previousChapters = viewModel.chapterSortAscending
+                    ? viewModel.chapters.prefix(index)
+                    : viewModel.chapters.dropFirst(index + 1)
                 Menu(NSLocalizedString("MARK_PREVIOUS")) {
                     Button {
-                        let chapters = [AidokuRunner.Chapter](viewModel.chapters[previousRange])
+                        let chapters = [AidokuRunner.Chapter](previousChapters)
                         Task {
                             await viewModel.markRead(chapters: chapters)
                         }
@@ -489,7 +492,7 @@ extension MangaView {
                         Label(NSLocalizedString("READ"), systemImage: "checkmark.circle")
                     }
                     Button {
-                        let chapters = [AidokuRunner.Chapter](viewModel.chapters[previousRange])
+                        let chapters = [AidokuRunner.Chapter](previousChapters)
                         Task {
                             await viewModel.markUnread(chapters: chapters)
                         }
