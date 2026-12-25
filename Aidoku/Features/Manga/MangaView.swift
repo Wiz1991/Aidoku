@@ -378,7 +378,6 @@ extension MangaView {
             contextMenu(
                 chapter: chapter,
                 downloadStatus: downloadStatus,
-                index: index,
                 last: last,
                 secondSection: secondSection
             )
@@ -400,7 +399,6 @@ extension MangaView {
     func contextMenu(
         chapter: AidokuRunner.Chapter,
         downloadStatus: DownloadStatus,
-        index: Int,
         last: Bool,
         secondSection: Bool
     ) -> some View {
@@ -478,13 +476,9 @@ extension MangaView {
                 }
             }
             if !last && !secondSection {
-                // the list can already be shorter than this row's index
-                let previousChapters = viewModel.chapterSortAscending
-                    ? viewModel.chapters.prefix(index)
-                    : viewModel.chapters.dropFirst(index + 1)
                 Menu(NSLocalizedString("MARK_PREVIOUS")) {
                     Button {
-                        let chapters = [AidokuRunner.Chapter](previousChapters)
+                        let chapters = viewModel.previousChapters(to: chapter)
                         Task {
                             await viewModel.markRead(chapters: chapters)
                         }
@@ -492,7 +486,7 @@ extension MangaView {
                         Label(NSLocalizedString("READ"), systemImage: "checkmark.circle")
                     }
                     Button {
-                        let chapters = [AidokuRunner.Chapter](previousChapters)
+                        let chapters = viewModel.previousChapters(to: chapter)
                         Task {
                             await viewModel.markUnread(chapters: chapters)
                         }
